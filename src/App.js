@@ -1,25 +1,35 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import JsonInput from "./components/jsonInput";
+import TreeView from "./components/treeView";
+import SearchBar from "./components/searchBar";
+import "./App.css";
 
-function App() {
+export default function App() {
+  const [jsonData, setJsonData] = useState(null);
+  const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleVisualize = (text) => {
+    try {
+      const parsed = JSON.parse(text);
+      setJsonData(parsed);
+      setError("");
+    } catch (e) {
+      setError("Invalid JSON format");
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app-container">
+      <div className="sidebar">
+        <h2>JSON Viewer</h2>
+        <JsonInput onVisualize={handleVisualize} />
+        {error && <p className="error">{error}</p>}
+        <SearchBar value={searchTerm} onChange={setSearchTerm} />
+      </div>
+      <div className="main-panel">
+        <TreeView jsonData={jsonData} searchTerm={searchTerm} />
+      </div>
     </div>
   );
 }
-
-export default App;
