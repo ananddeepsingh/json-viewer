@@ -5,25 +5,32 @@ export default function generateTree(
   parentId = null,
   path = "$",
   depth = 0,
-  keyName = ""
+  keyName = "",
+  theme = "light"
 ) {
   const id = path;
   const isObject = typeof data === "object" && data !== null;
   const isArray = Array.isArray(data);
   const isPrimitive = !isObject && !isArray;
 
-  const color = isObject ? "skyBlue" : isArray ? "lightGreen" : "lightRed";
+  const colors =
+    theme === "dark"
+      ? { object: "#6a8ef7", array: "#58c77c", primitive: "#f5c84c" }
+      : { object: "#8ab4f8", array: "#81c995", primitive: "#fbbc04" };
+
+  const color = isObject
+    ? colors.object
+    : isArray
+    ? colors.array
+    : colors.primitive;
 
   let label = "";
-  if (path === "$") {
-    label = "root";
-  } else if (isPrimitive) {
-    label = `${keyName}: ${JSON.stringify(data)}`;
-  } else if (isArray) {
-    label = `${keyName || "(array)"} [${data.length}]`;
-  } else {
-    label = keyName || "(object)";
-  }
+  if (path === "$") label = "root";
+  else if (isPrimitive) label = `${keyName}: ${JSON.stringify(data)}`;
+  else if (isArray) label = `${keyName || "(array)"} [${data.length}]`;
+  else label = keyName || "(object)";
+
+  const textColor = theme === "dark" ? "#fff" : "#000";
 
   const node = {
     id,
@@ -33,7 +40,7 @@ export default function generateTree(
       backgroundColor: color,
       padding: 10,
       borderRadius: 6,
-      color: "#000",
+      color: textColor,
       fontSize: 12,
       border: "1px solid #888",
       minWidth: 140,
@@ -47,7 +54,6 @@ export default function generateTree(
 
   if (isObject || isArray) {
     const keys = isArray ? data.map((_, i) => i) : Object.keys(data);
-
     keys.forEach((key) => {
       const childPath = isArray ? `${path}[${key}]` : `${path}.${key}`;
       const childKey = isArray ? `[${key}]` : key;
@@ -57,7 +63,8 @@ export default function generateTree(
         id,
         childPath,
         depth + 1,
-        childKey
+        childKey,
+        theme
       );
 
       nodes.push(...childNodes);
@@ -66,9 +73,6 @@ export default function generateTree(
     });
   }
 
-  if (depth === 0) {
-    yOffset = 0;
-  }
-
+  if (depth === 0) yOffset = 0;
   return { nodes, edges };
 }

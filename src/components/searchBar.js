@@ -1,12 +1,23 @@
-export default function SearchBar({ value, onChange }) {
+import { useState } from "react";
+
+export default function SearchBar({ onSearch }) {
+  const [query, setQuery] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!query.trim()) return; // Ignore empty searches
+    onSearch(query.trim());
+  };
+
   return (
-    <div className="search-bar">
+    <form className="search-bar" onSubmit={handleSubmit}>
       <input
         type="text"
         placeholder="Search JSON path (e.g. $.user.address.city)"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
       />
-    </div>
+      <button type="submit">Search</button>
+    </form>
   );
 }

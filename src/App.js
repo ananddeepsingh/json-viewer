@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import JsonInput from "./components/jsonInput";
 import TreeView from "./components/treeView";
 import SearchBar from "./components/searchBar";
@@ -8,6 +8,11 @@ export default function App() {
   const [jsonData, setJsonData] = useState(null);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [theme, setTheme] = useState("light");
+
+  useEffect(() => {
+    document.body.className = theme;
+  }, [theme]);
 
   const handleVisualize = (text) => {
     try {
@@ -19,16 +24,27 @@ export default function App() {
     }
   };
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
   return (
-    <div className="app-container">
+    <div className={`app-container ${theme}`}>
       <div className="sidebar">
-        <h2>JSON Viewer</h2>
+        <div className="sidebar-header">
+          <h2>JSON Viewer</h2>
+          <button className="theme-toggle" onClick={toggleTheme}>
+            {theme === "light" ? "🌙 Dark" : "☀️ Light"}
+          </button>
+        </div>
+
         <JsonInput onVisualize={handleVisualize} />
         {error && <p className="error">{error}</p>}
-        <SearchBar value={searchTerm} onChange={setSearchTerm} />
+        <SearchBar onSearch={setSearchTerm} />
       </div>
+
       <div className="main-panel">
-        <TreeView jsonData={jsonData} searchTerm={searchTerm} />
+        <TreeView jsonData={jsonData} searchTerm={searchTerm} theme={theme} />
       </div>
     </div>
   );
